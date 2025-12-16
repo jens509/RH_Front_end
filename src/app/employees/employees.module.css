@@ -37,6 +37,37 @@
   font-weight: 600;
 }
 
+.viewButton {
+  background-color: #F8F9FA;
+  color: #1A2332;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 600;
+  
+}
+
+.editButton {
+  background-color: #FFC107;
+  color: white;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.deleteButton {
+  background-color: #DC3545;
+  color: white;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
 .tableContainer {
   background: white;
   border-radius: 8px;

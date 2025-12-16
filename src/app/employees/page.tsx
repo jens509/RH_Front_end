@@ -30,6 +30,7 @@ export default function EmployeesPage() {
     fetchEmployees();
   }, []);
 
+  // Fetch employees from the API
   const fetchEmployees = async () => {
     try {
       const response = await api.get('/employes');
@@ -41,14 +42,15 @@ export default function EmployeesPage() {
     }
   };
 
+  // Filter employees based on search input
   const filteredEmployees = employees.filter(emp => 
     emp.nom?.toLowerCase().includes(filter.toLowerCase()) ||
     emp.prenom?.toLowerCase().includes(filter.toLowerCase()) ||
     emp.email?.toLowerCase().includes(filter.toLowerCase())
   );
-
+  // Sorting state
   const [sortConfig, setSortConfig] = useState<{ key: keyof Employee | null, direction: 'asc' | 'desc' }>({ key: null, direction: 'asc' });
-
+  // Handle sorting when a column header is clicked
   const handleSort = (key: keyof Employee) => {
     let direction: 'asc' | 'desc' = 'asc';
     if (sortConfig.key === key && sortConfig.direction === 'asc') {
@@ -56,7 +58,7 @@ export default function EmployeesPage() {
     }
     setSortConfig({ key, direction });
   };
-
+  // Sort employees based on sortConfig
   const sortedEmployees = [...filteredEmployees].sort((a, b) => {
     if (!sortConfig.key) return 0;
     const aValue = a[sortConfig.key];
@@ -69,7 +71,19 @@ export default function EmployeesPage() {
     if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
     return 0;
   });
-
+  // Handle employee deletion
+  const handleDelete = async (id: number) => {
+    const confirmed = window.confirm('Êtes-vous sûr de vouloir supprimer cet employé ?');
+    if (confirmed) {
+      try {
+        await api.delete(`/employes/${id}`);
+        fetchEmployees();
+      } catch (error) {
+        console.error('Failed to delete employee', error);
+      }
+    }
+  };
+  // Render the component
   return (
     <div className={styles.pageContent}>
       <div className={styles.header}>
@@ -98,6 +112,7 @@ export default function EmployeesPage() {
               <th>Poste</th>
               <th>Type</th>
               <th>Structure</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -111,6 +126,21 @@ export default function EmployeesPage() {
                 <td>{emp.Postes?.map(p => p.titre_poste).join(', ') || '-'}</td>
                 <td>{emp.TypeEmployes?.map(t => t.nom_type).join(', ') || '-'}</td>
                 <td>{emp.Structures?.map(s => s.nom_structure).join(', ') || '-'}</td>
+                <td>
+                  <button 
+                    className={styles.viewButton}
+                    onClick={() => router.push(`/employees/view/${emp.id_employe}`)}
+                  >Afficher</button>
+                  <button 
+                    className={styles.editButton}
+                    onClick={() => router.push(`/employees/edit/${emp.id_employe}`)}
+                  >Modifier</button>
+                  <button 
+                    className={styles.deleteButton}
+                    onClick={() => handleDelete(emp.id_employe)}
+                  >Supprimer</button>
+
+                </td>
               </tr>
             ))}
           </tbody>
